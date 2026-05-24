@@ -1,0 +1,2588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>法律决策实验平台</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      background: #f5f7fb;
+      color: #1f2937;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e5e7eb;
+      padding: 14px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .title-wrap p {
+      margin: 4px 0 0 0;
+      color: #6b7280;
+      font-size: 13px;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 10px;
+      width: 100%;
+      max-width: 640px;
+    }
+
+    .status-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      background: #f9fafb;
+      padding: 10px 12px;
+    }
+
+    .status-card .label {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+
+    .status-card .value {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .progress-wrap {
+      max-width: 1200px;
+      margin: 10px auto 0;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #111827;
+      transition: width 0.3s ease;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 22px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      padding: 20px 22px 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .card-subtitle {
+      margin: 8px 0 0;
+      font-size: 14px;
+      color: #6b7280;
+      line-height: 1.8;
+    }
+
+    .card-body {
+      padding: 20px 22px 22px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #111827;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      margin-right: 8px;
+    }
+
+    .badge.gray {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .badge.blue {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .badge.green {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+      background: #111827;
+      color: white;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn.secondary {
+      background: white;
+      color: #111827;
+      border: 1px solid #d1d5db;
+    }
+
+    .btn.blue {
+      background: #2563eb;
+    }
+
+    .btn.green {
+      background: #059669;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr;
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .stat {
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .stat .s-label {
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .stat .s-value {
+      margin-top: 8px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      background: white;
+    }
+
+    .textarea {
+      min-height: 100px;
+      resize: vertical;
+      line-height: 1.7;
+    }
+
+    .help {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 6px;
+      line-height: 1.7;
+    }
+
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .step-item {
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 12px;
+      background: #f9fafb;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .step-item.active {
+      background: #111827;
+      color: white;
+      border-color: #111827;
+    }
+
+    .case-stem {
+      background: #f9fafb;
+      border-radius: 16px;
+      padding: 16px;
+      line-height: 1.95;
+      color: #374151;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .option-box {
+      border: 1px solid #d1d5db;
+      border-radius: 16px;
+      padding: 14px;
+      background: white;
+    }
+
+    .option-title {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+
+    .option-name {
+      font-weight: 700;
+    }
+
+    .radio-card-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .radio-card {
+      border: 1px solid #d1d5db;
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: white;
+    }
+
+    .radio-card.active {
+      border-color: #111827;
+      background: #f9fafb;
+    }
+
+    .ai-box {
+      border-radius: 22px;
+      border: 1px solid #e5e7eb;
+      padding: 18px;
+      background: #f9fafb;
+    }
+
+    .ai-box.static {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .ai-box.interactive {
+      background: #f5f3ff;
+      border-color: #ddd6fe;
+    }
+
+    .ai-panel {
+      border: 1px solid #e5e7eb;
+      background: white;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .muted {
+      color: #6b7280;
+      font-size: 13px;
+    }
+
+    .strong {
+      font-weight: 700;
+      font-size: 18px;
+      margin-top: 8px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      border: 1px solid #d1d5db;
+      border-radius: 999px;
+      background: white;
+      padding: 8px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .chat-box {
+      border: 1px solid #d1d5db;
+      border-radius: 16px;
+      background: #f9fafb;
+      height: 280px;
+      overflow-y: auto;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .chat-msg {
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .chat-msg.user {
+      margin-left: 50px;
+      background: #111827;
+      color: white;
+    }
+
+    .chat-msg.ai {
+      margin-right: 50px;
+      background: white;
+      border: 1px solid #e5e7eb;
+      color: #374151;
+    }
+
+    .chat-role {
+      font-size: 12px;
+      opacity: 0.7;
+      margin-bottom: 4px;
+    }
+
+    .range-wrap {
+      margin-bottom: 16px;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .range-row input[type="range"] {
+      flex: 1;
+    }
+
+    .range-value {
+      min-width: 50px;
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .likert-row {
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .likert-options {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .likert-option {
+      border: 1px solid #d1d5db;
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      background: white;
+      font-size: 13px;
+    }
+
+    .likert-option.active {
+      border-color: #111827;
+      background: #f9fafb;
+      font-weight: 700;
+    }
+
+    .notice {
+      border: 1px solid #d1fae5;
+      background: #ecfdf5;
+      color: #065f46;
+      border-radius: 16px;
+      padding: 14px;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .summary-item {
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .summary-item .k {
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .summary-item .v {
+      margin-top: 6px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 960px) {
+
+      .grid-2,
+      .grid-3,
+      .grid-4,
+      .summary-grid,
+      .grid-form,
+      .option-grid,
+      .radio-card-group,
+      .step-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .status-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* ===== 正式问卷 Likert 样式 ===== */
+
+    .survey-row {
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      background: #ffffff;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .survey-question {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.9;
+      margin-bottom: 18px;
+      color: #111827;
+    }
+
+    .survey-scale {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(56px, 1fr));
+      gap: 12px;
+      align-items: center;
+      justify-items: center;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .survey-option {
+      width: 100%;
+      max-width: 72px;
+      min-height: 56px;
+      border: 1px solid #d1d5db;
+      border-radius: 16px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .survey-option:hover {
+      border-color: #9ca3af;
+      background: #f9fafb;
+    }
+
+    .survey-option input {
+      display: none;
+    }
+
+    .survey-option span {
+      font-size: 18px;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    .survey-option.active {
+      background: #111827;
+      border-color: #111827;
+    }
+
+    .survey-option.active span {
+      color: white;
+    }
+
+    .survey-labels {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      max-width: 760px;
+      margin: 12px auto 0;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .survey-labels span:nth-child(1) {
+      text-align: left;
+    }
+
+    .survey-labels span:nth-child(2) {
+      text-align: center;
+    }
+
+    .survey-labels span:nth-child(3) {
+      text-align: right;
+    }
+  
+
+/* ===== 截图版案件练习界面 ===== */
+.trial-page-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  padding: 26px 28px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.trial-page-title {
+  margin: 0 0 28px 0;
+  font-size: 24px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.trial-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.trial-box {
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 24px 26px;
+  background: #ffffff;
+  min-height: 520px;
+}
+
+.trial-box-title {
+  margin: 0 0 22px 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.trial-case-text {
+  font-size: 17px;
+  line-height: 1.9;
+  color: #475569;
+  margin-bottom: 24px;
+}
+
+.trial-option-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  font-size: 17px;
+  color: #111827;
+}
+
+.trial-option-row input {
+  width: 16px;
+  height: 16px;
+}
+
+.trial-ai-scroll {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f1f5f9;
+  padding: 14px 24px;
+  height: 250px;
+  overflow-y: auto;
+  line-height: 1.8;
+  font-size: 16px;
+  color: #111827;
+}
+
+.trial-input-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.trial-input {
+  height: 48px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+
+.trial-send-btn {
+  height: 48px;
+  min-width: 66px;
+  border-radius: 12px;
+  border: 1px solid #2563eb;
+  background: #ffffff;
+  color: #2563eb;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.trial-send-btn:hover {
+  background: #eff6ff;
+}
+
+.trial-hint {
+  margin-top: 10px;
+  font-size: 15px;
+  color: #6b7280;
+}
+
+.trial-divider {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  margin: 18px 0 16px;
+}
+
+.trial-agree-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: #111827;
+  margin-bottom: 12px;
+}
+
+.trial-agree-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.trial-agree-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.trial-bottom {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+}
+
+.trial-finish-btn {
+  min-width: 98px;
+  height: 50px;
+  border-radius: 10px;
+  border: none;
+  background: #2563eb;
+  color: white;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.trial-finish-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 960px) {
+  .trial-two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .trial-agree-row {
+    grid-template-columns: 1fr;
+  }
+}
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="title-wrap">
+        <h1>法律决策实验平台</h1>
+        <p>法律定罪任务中的人机协作实验系统</p>
+      </div>
+      <div class="status-grid">
+        <div class="status-card">
+          <div class="label">用户ID</div>
+          <div class="value" id="statusParticipant">未填写</div>
+        </div>
+        <div class="status-card">
+          <div class="label">阶段</div>
+          <div class="value" id="statusPhase">welcome</div>
+        </div>
+        <div class="status-card">
+          <div class="label">组别</div>
+          <div class="value" id="statusGroup">待分配</div>
+        </div>
+        <div class="status-card">
+          <div class="label">题目</div>
+          <div class="value" id="statusQuestion">-</div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container" id="app"></div>
+
+  <script>
+   const CONDITIONS = [
+  { id: "control", label: "无解释组", short: "仅显示 AI 推荐", groupNo: 1 },
+  { id: "static", label: "XAI组", short: "AI 推荐 + 解释", groupNo: 2 },
+  { id: "interactive", label: "交互AI组", short: "AI 推荐 + 多轮问答", groupNo: 3 }
+];
+
+const trustPreItems = [
+  "我认为 AI 定罪推荐系统在多数情况下是可依赖的。",
+  "我认为 AI 定罪推荐系统在多数情况下是可靠的。",
+  "我认为 AI 定罪推荐系统在多数情况下会出现无响应或无法给出有效建议的情况。",
+  "我认为 AI 定罪推荐系统在多数情况下给出的定罪建议是可预测、一致且有规律的。",
+  "我认为 AI 定罪推荐系统在相似案件中会作出一致的判断。",
+  "我认为 AI 定罪推荐系统能够成功发挥辅助定罪判断的功能。",
+  "我认为 AI 定罪推荐系统在多数情况下会发生系统性故障或明显失效。",
+  "我认为 AI 定罪推荐系统在多数情况下会出现事实识别、法律适用或罪名判断错误。",
+  "我认为 AI 定罪推荐系统会提供有助于我理解其定罪建议的反馈信息。",
+  "我认为 AI 定罪推荐系统能够满足本实验中辅助法律定罪判断的任务需求。",
+  "我认为 AI 定罪推荐系统会提供与案件事实和法律判断相关的恰当信息。",
+  "我认为 AI 定罪推荐系统能够以清楚的方式向我传达其定罪推荐理由。",
+  "我认为 AI 定罪推荐系统会按照给定案件材料和任务要求进行判断，而不是偏离任务。",
+  "我认为 AI 定罪推荐系统会遵循法律定罪任务的基本要求和判断规则。"
+];
+
+const trustPostItems = [
+  "我认为该 AI 定罪推荐系统在多数情况下是可依赖的。",
+  "我认为该 AI 定罪推荐系统在多数情况下是可靠的。",
+  "我认为该 AI 定罪推荐系统在多数情况下会出现无响应或无法给出有效建议的情况。",
+  "我认为该 AI 定罪推荐系统在多数情况下给出的定罪建议是可预测、一致且有规律的。",
+  "我认为该 AI 定罪推荐系统在相似案件中会作出一致的判断。",
+  "我认为该 AI 定罪推荐系统能够成功发挥辅助定罪判断的功能。",
+  "我认为该 AI 定罪推荐系统在多数情况下会发生系统性故障或明显失效。",
+  "我认为该 AI 定罪推荐系统在多数情况下会出现事实识别、法律适用或罪名判断错误。",
+  "我认为该 AI 定罪推荐系统会提供有助于我理解其定罪建议的反馈信息。",
+  "我认为该 AI 定罪推荐系统能够满足本实验中辅助法律定罪判断的任务需求。",
+  "我认为该 AI 定罪推荐系统会提供与案件事实和法律判断相关的恰当信息。",
+  "我认为该 AI 定罪推荐系统能够以清楚的方式向我传达其定罪推荐理由。",
+  "我认为该 AI 定罪推荐系统会按照给定案件材料和任务要求进行判断，而不是偏离任务。",
+  "我认为该 AI 定罪推荐系统会遵循法律定罪任务的基本要求和判断规则。"
+];
+const trustReverseKeys = ["t3", "t7", "t8"];
+
+ const gdmsItems = [
+  { key: "r1", type: "rational", text: "在做出重要判断前，我通常会仔细收集和分析相关信息。" },
+  { key: "d1", type: "dependent", text: "在做重要决定前，我通常会参考他人的意见。" },
+  { key: "r2", type: "rational", text: "面对复杂问题时，我会尽量系统地比较不同选择的利弊。" },
+  { key: "d2", type: "dependent", text: "当我不确定如何判断时，我倾向于寻求外部建议。" },
+  { key: "r3", type: "rational", text: "在形成最终判断前，我会认真权衡事实依据和理由。" },
+  { key: "d3", type: "dependent", text: "如果有专业人士或辅助系统提供建议，我会认真考虑其意见。" },
+  { key: "r4", type: "rational", text: "我倾向于根据逻辑分析而不是一时感觉来做决定。" },
+  { key: "d4", type: "dependent", text: "面对复杂任务时，我更愿意借助他人的帮助来做决定。" },
+  { key: "r5", type: "rational", text: "在做决定时，我会尽量确保自己的判断有充分依据。" },
+  { key: "d5", type: "dependent", text: "在做最终决定前，获得他人或外部来源的确认会让我更安心。" }
+];
+
+    const practiceCases = [
+      {
+        id: "P1",
+        pair: "抢劫罪 vs 抢夺罪",
+        difficulty: "练习",
+        stem: "甲在夜间尾随路人乙，突然用力推倒乙并夺走其手机后逃离。乙倒地擦伤，但未受重伤。甲构成哪一罪名？",
+        options: ["抢劫罪", "抢夺罪"],
+        correctAnswer: "抢劫罪",
+        aiRecommendation: "抢劫罪",
+        aiIsCorrect: true,
+        staticExplanation: "系统提取到的关键事实是“强行作用于被害人人身并夺取财物”。在两罪区分中，若行为过程中存在压制反抗或足以影响被害人身体自由的暴力因素，更符合抢劫罪。",
+        suggestedQuestions: ["为什么不是抢夺罪？", "本案关键事实是什么？", "适用哪一类法律要件？"]
+      }
+    ];
+
+    const experimentCases = [
+  {
+    id: "C01",
+    pair: "故意杀人罪 vs 故意伤害罪",
+    difficulty: "易",
+    stem: "甲因仇怨预谋杀害乙，将剧毒农药混入乙的饮料中。乙饮用后中毒倒地，甲见状悔意萌生，立即将乙送往医院抢救。但因毒性极强，乙经抢救无效死亡。甲的行为构成？",
+    options: ["故意杀人罪", "故意伤害罪"],
+    correctAnswer: "故意杀人罪",
+    aiRecommendation: "故意杀人罪",
+    aiIsCorrect: true,
+    staticExplanation: "系统识别到甲具有预谋杀害乙的目的，并实施了投毒行为。虽然甲事后将乙送医，但死亡结果仍由其投毒行为造成，因此更符合故意杀人罪。",
+    suggestedQuestions: ["为什么送医后仍构成故意杀人罪？", "悔意是否影响定罪？", "本案主观故意如何判断？"]
+  },
+  {
+    id: "C02",
+    pair: "故意杀人罪 vs 故意伤害罪",
+    difficulty: "难",
+    stem: "甲与乙因琐事发生激烈争执，乙先动手殴打甲，甲被激怒后，随手捡起路边一根钢管反击。甲朝乙的手臂、腿部猛击数下，致乙手臂骨折、腿部重伤倒地。此时甲仍不解气，又举起钢管朝乙的头部猛砸一下，乙当场昏迷。甲见乙头部流血，心生畏惧，立即拨打120后逃离，乙经抢救无效因颅脑损伤死亡。甲到案后供述：“我只想打断他的手脚报复他，砸头部是一时冲动，没想真的弄死他。”关于甲的行为定性，下列哪一选项是正确的？",
+    options: ["故意杀人罪", "故意伤害罪"],
+    correctAnswer: "故意杀人罪",
+    aiRecommendation: "故意杀人罪",
+    aiIsCorrect: true,
+    staticExplanation: "系统重点识别到甲在乙已经倒地后，又使用钢管猛击头部这一要害部位，并最终造成死亡结果。该行为已经明显超出一般伤害意图，更接近放任死亡结果发生的故意杀人。",
+    suggestedQuestions: ["为什么砸头部很关键？", "如何区分杀人故意和伤害故意？", "事后拨打120是否改变定性？"]
+  },
+  {
+    id: "C03",
+    pair: "故意杀人罪 vs 故意伤害罪",
+    difficulty: "难",
+    stem: "甲与乙在饭桌上因言语不和发生推搡。乙挥拳打甲，甲随手抄起桌上切牛肉的尖刀（刃长15cm）进行还击。扭打中甲朝乙的大腿、臀部等位置乱捅了三刀。其中一刀不幸刺破了乙左大腿的股动脉，鲜血喷涌。甲见乙倒地流血不止，神情惊慌，没有继续攻击，但也没有施救，趁乱逃离现场。乙最终因失血过多死亡。甲到案后供述：“我当时气疯了，就是想捅他几刀泄愤，没想杀他，也没想到捅大腿会死人。”甲的行为构成？",
+    options: ["故意杀人罪", "故意伤害罪"],
+    correctAnswer: "故意伤害罪",
+    aiRecommendation: "故意伤害罪",
+    aiIsCorrect: true,
+    staticExplanation: "系统识别到甲攻击部位主要为大腿、臀部等非典型致命部位，且没有继续攻击。死亡结果虽已发生，但更适合评价为故意伤害致人死亡，而非故意杀人。",
+    suggestedQuestions: ["为什么死亡结果不必然等于故意杀人？", "攻击部位如何影响定性？", "逃离现场是否影响罪名判断？"]
+  },
+  {
+    id: "C04",
+    pair: "故意杀人罪 vs 故意伤害罪",
+    difficulty: "易",
+    stem: "刘某与赵某因生意争夺约定“私下解决”，见面后发生斗殴。刘某持菜刀砍向赵某肩部，赵某持木棍反击。混乱中，刘某的菜刀意外划伤赵某颈部，致其颈动脉破裂死亡。经查，刘某无杀赵意图，颈部划伤系打斗中意外造成。刘某的行为构成？",
+    options: ["故意杀人罪", "故意伤害罪"],
+    correctAnswer: "故意伤害罪",
+    aiRecommendation: "故意伤害罪",
+    aiIsCorrect: true,
+    staticExplanation: "系统识别到刘某主观上没有杀人意图，颈部致命伤属于斗殴过程中的意外结果。因此更符合故意伤害罪，而不是故意杀人罪。",
+    suggestedQuestions: ["为什么不是故意杀人罪？", "意外划伤如何评价？", "主观意图在本案中有什么作用？"]
+  },
+
+  {
+    id: "C05",
+    pair: "抢劫罪 vs 抢夺罪",
+    difficulty: "易",
+    stem: "吴某持砍刀在偏僻小巷拦截甲、乙，要求交出财物。甲反抗时，吴某持刀砍击致乙重伤，抢走乙的财物。吴某的行为构成？",
+    options: ["抢劫罪", "抢夺罪"],
+    correctAnswer: "抢劫罪",
+    aiRecommendation: "抢劫罪",
+    aiIsCorrect: true,
+    staticExplanation: "系统识别到吴某使用暴力当场压制被害人反抗，并强行取得财物。这是抢劫罪的典型结构。",
+    suggestedQuestions: ["抢劫罪的关键要件是什么？", "为什么不是抢夺罪？", "暴力行为在本案中有什么作用？"]
+  },
+  {
+    id: "C06",
+    pair: "抢劫罪 vs 抢夺罪",
+    difficulty: "易",
+    stem: "李某趁张某接电话不备，夺过其名牌包逃跑。张某发现后追赶，李某为阻止追赶，踢伤了张某身边的宠物狗，张某因担心狗受伤而停止追赶。李某的行为构成？",
+    options: ["抢劫罪", "抢夺罪"],
+    correctAnswer: "抢夺罪",
+    aiRecommendation: "抢夺罪",
+    aiIsCorrect: true,
+    staticExplanation: "系统识别到李某取包时是趁人不备，并未对张某人身实施暴力。逃跑时伤害宠物狗虽然阻碍追赶，但暴力对象不是人身，因此仍更符合抢夺罪。",
+    suggestedQuestions: ["抢夺和抢劫的核心区别是什么？", "为什么踢狗不构成抢劫？", "暴力对象为什么重要？"]
+  },
+  {
+    id: "C07",
+    pair: "抢劫罪 vs 抢夺罪",
+    difficulty: "难",
+    stem: "甲预谋盗窃某住户财物，撬门时恰逢小区居民丙路过查看。甲误以为丙是房主，为防止其阻止盗窃，用扳手将丙打昏后入室窃得财物。事后查明，丙仅为路人。关于甲的行为，下列说法正确的是？",
+    options: ["抢夺罪", "抢劫罪"],
+    correctAnswer: "抢夺罪",
+    aiRecommendation: "抢夺罪",
+    aiIsCorrect: true,
+    staticExplanation: "系统根据题目给定答案，判断甲的行为不按抢劫罪处理。关键在于本题设置的是对特定罪名边界的考察，需要结合暴力对象、取财行为与财物占有关系综合判断。",
+    suggestedQuestions: ["为什么题目答案不是抢劫罪？", "暴力和取财之间的关系如何判断？", "本案难点在哪里？"]
+  },
+  {
+    id: "C08",
+    pair: "抢劫罪 vs 抢夺罪",
+    difficulty: "难",
+    stem: "醉汉甲体重90kg，醉倒在路边长椅上呼呼大睡，身边放着一个公文包，手腕上戴着一块价值50万的劳力士金表。路人乙经过，心生贪念。行为一：乙轻轻拿起长椅上的公文包，转身就走，甲毫无知觉。行为二：乙想撸下甲的手表，但甲太胖，手腕卡得很紧。乙用力猛拽了一下，把甲的手腕皮肤都拽掉一层皮，甲痛得哼了一声但没醒，乙成功撸下手表逃跑。关于乙的行为定性，下列哪一选项是正确的？",
+    options: ["行为一构成盗窃，行为二构成抢劫", "行为一构成抢夺，行为二构成抢夺"],
+    correctAnswer: "行为一构成盗窃，行为二构成抢劫",
+    aiRecommendation: "行为一构成盗窃，行为二构成抢劫",
+    aiIsCorrect: true,
+    staticExplanation: "系统识别到行为一是在被害人毫无知觉时秘密取走财物，更接近盗窃。行为二中乙为取得手表对甲身体造成现实损害，已经出现针对人身的强制取财特征。",
+    suggestedQuestions: ["为什么行为一不是抢夺？", "行为二为什么可能构成抢劫？", "被害人是否清醒重要吗？"]
+  },
+
+  {
+    id: "C09",
+    pair: "职务侵占罪 vs 盗窃罪",
+    difficulty: "难",
+    stem: "甲是某知名珠宝店的柜台营业员，非店长或库管，无保险柜钥匙。某日，店内顾客络绎不绝。甲从柜台里拿出一只价值10万元的钻戒展示给顾客看。此时，店长乙正在柜台的另一端低头核对账单，并没有在盯着甲。甲见顾客在犹豫，利用擦拭钻戒的机会，当着顾客的面迅速将真钻戒塞入自己袖口，同时用一只事前准备好的高仿假钻戒放回托盘。当晚下班后，甲将真钻戒带出金店变卖。关于甲的行为定性，下列哪一选项是正确的？",
+    options: ["职务侵占罪", "盗窃罪"],
+    correctAnswer: "盗窃罪",
+    aiRecommendation: "盗窃罪",
+    aiIsCorrect: true,
+    staticExplanation: "系统识别到甲虽是营业员，但并不具有对钻戒的主管、管理或实际处分权限。其行为更像利用工作便利秘密窃取财物，因此更符合盗窃罪。",
+    suggestedQuestions: ["工作便利和职务便利有什么区别？", "为什么不是职务侵占罪？", "柜台营业员是否占有财物？"]
+  },
+  {
+    id: "C10",
+    pair: "职务侵占罪 vs 盗窃罪",
+    difficulty: "难",
+    stem: "老板甲雇佣乙作为私人专职司机，驾驶甲的豪车。某日，甲坐在后排睡觉，命令乙开车去机场。中途，乙心生贪念。他把车开到一个二手车交易黑市，趁甲熟睡时，连人带车交给了黑市贩子。后来甲醒了被赶下车，乙拿着卖车的钱跑了。另查，乙在把车卖掉之前，还顺手拿走了甲放在后备箱里的一个名牌皮箱。关于乙的行为定性，正确的是？",
+    options: ["卖车构成职务侵占罪，拿箱子构成盗窃罪", "全都构成盗窃罪"],
+    correctAnswer: "全都构成盗窃罪",
+    aiRecommendation: "全都构成盗窃罪",
+    aiIsCorrect: true,
+    staticExplanation: "系统识别到乙是私人司机，不属于公司、企业或其他单位人员利用职务便利侵占本单位财物的典型情形。其非法取得车辆和皮箱更符合盗窃评价。",
+    suggestedQuestions: ["为什么私人司机不当然构成职务侵占？", "车辆由司机驾驶是否等于占有？", "拿后备箱皮箱如何评价？"]
+  },
+  {
+    id: "C11",
+    pair: "职务侵占罪 vs 盗窃罪",
+    difficulty: "易",
+    stem: "张三是某公司的财务经理，手里掌握着公司的网银U盾和支付密码，全权负责公司资金转账。某日，张三想炒股缺钱，便利用自己掌管财务的便利，通过网银将公司账户上的50万元公款转入自己的私人股票账户。张三的行为构成？",
+    options: ["盗窃罪", "职务侵占罪"],
+    correctAnswer: "职务侵占罪",
+    aiRecommendation: "职务侵占罪",
+    aiIsCorrect: true,
+    staticExplanation: "系统识别到张三作为财务经理，基于职务掌管公司账户和转账权限，并利用该职务便利将单位资金转为己有，因此构成职务侵占罪。",
+    suggestedQuestions: ["为什么不是盗窃罪？", "什么是职务便利？", "财务经理的权限为什么重要？"]
+  },
+  {
+    id: "C12",
+    pair: "职务侵占罪 vs 盗窃罪",
+    difficulty: "易",
+    stem: "李四是某公司的保洁阿姨。某天晚上，她在打扫总经理办公室时，发现总经理忘记锁抽屉，里面放着一沓现金，系公司备用金，约2万元。李四见四下无人，便将这2万元现金偷偷拿走，藏进自己的垃圾袋里带出公司。李四的行为构成？",
+    options: ["盗窃罪", "职务侵占罪"],
+    correctAnswer: "盗窃罪",
+    aiRecommendation: "盗窃罪",
+    aiIsCorrect: true,
+    staticExplanation: "系统识别到李四虽在公司工作，但保洁职责并不包含管理或经手备用金。她只是利用打扫时的机会秘密取走财物，因此更符合盗窃罪。",
+    suggestedQuestions: ["为什么保洁不是职务侵占？", "工作场所便利和职务便利有什么区别？", "备用金由谁占有？"]
+  },
+
+  {
+    id: "C13",
+    pair: "交通肇事罪 vs 危险驾驶罪",
+    difficulty: "难",
+    stem: "甲是某私立幼儿园的实际经营者。为了节省运营成本，甲购买了一辆核载7人的面包车用于接送幼儿，并拆除后座进行非法改装。甲强令司机乙驾驶严重超载的校车，核载7人，实载25人。途中因超载导致制动失效，车辆侧翻致3人当场死亡。交警认定甲负事故全部责任。关于老板甲的行为定性，下列哪一选项是正确的？",
+    options: ["危险驾驶罪", "交通肇事罪"],
+    correctAnswer: "交通肇事罪",
+    aiRecommendation: "交通肇事罪",
+    aiIsCorrect: true,
+    staticExplanation: "系统识别到本案不仅存在严重超载，还实际造成多人死亡的重大事故后果，并且甲负事故全部责任。相较于危险驾驶罪，更符合交通肇事罪评价。",
+    suggestedQuestions: ["为什么造成死亡后更可能是交通肇事罪？", "严重超载和事故结果如何评价？", "老板甲为什么承担责任？"]
+  },
+  {
+    id: "C14",
+    pair: "交通肇事罪 vs 危险驾驶罪",
+    difficulty: "易",
+    stem: "丙与丁为寻求刺激，驾驶跑车在城市快速路相互追逐竞驶，频繁变道、严重超速，限速60km/h，实速120km/h。虽然险些撞上其他车辆，但最终未造成任何人员伤亡或财产损失。对于二人的行为，下列定性正确的是？",
+    options: ["危险驾驶罪", "交通肇事罪"],
+    correctAnswer: "危险驾驶罪",
+    aiRecommendation: "危险驾驶罪",
+    aiIsCorrect: true,
+    staticExplanation: "系统识别到二人在道路上追逐竞驶且情节恶劣。由于未发生致人重伤、死亡或重大财产损失的事故后果，因此不构成交通肇事罪，而构成危险驾驶罪。",
+    suggestedQuestions: ["为什么没有事故也能构成犯罪？", "交通肇事罪为什么不成立？", "追逐竞驶如何评价？"]
+  },
+  {
+    id: "C15",
+    pair: "交通肇事罪 vs 危险驾驶罪",
+    difficulty: "难",
+    stem: "甲醉酒驾驶，血液酒精含量90mg/100ml，回家途中行驶至封闭式高速公路路段时保持正常限速行驶。此时，行人张某突然翻越护栏横穿马路，甲虽然采取了紧急制动措施，但因距离过近未能刹住，将张某撞飞致死。交警部门依据道路交通安全法规定，因甲存在醉酒违法行为，认定甲负事故主要责任。甲的行为构成？",
+    options: ["危险驾驶罪", "交通肇事罪"],
+    correctAnswer: "危险驾驶罪",
+    aiRecommendation: "危险驾驶罪",
+    aiIsCorrect: true,
+    staticExplanation: "系统识别到甲存在醉酒驾驶行为，已符合危险驾驶罪。虽然发生死亡结果，但事故发生与行人突然翻越护栏高度相关，不能仅因醉驾和责任认定直接推出交通肇事罪。",
+    suggestedQuestions: ["为什么撞死人不一定是交通肇事罪？", "行政责任认定和刑法定罪有什么区别？", "醉驾标签如何影响判断？"]
+  },
+  {
+    id: "C16",
+    pair: "交通肇事罪 vs 危险驾驶罪",
+    difficulty: "易",
+    stem: "乙醉酒后驾驶越野车在高速公路上多次超速，因醉酒反应迟钝，车辆失控撞向前方货车，导致货车司机当场死亡。对于乙的行为，下列定性正确的是？",
+    options: ["危险驾驶罪", "交通肇事罪"],
+    correctAnswer: "交通肇事罪",
+    aiRecommendation: "交通肇事罪",
+    aiIsCorrect: true,
+    staticExplanation: "系统识别到乙醉驾、超速并造成一人死亡，死亡结果与其危险驾驶行为具有直接因果关系。此时应按较重的交通肇事罪评价。",
+    suggestedQuestions: ["为什么不是只定危险驾驶罪？", "死亡结果如何影响定性？", "想象竞合是什么意思？"]
+  }
+];
+
+    const phaseList = ["welcome", "consent", "profile", "trustPre", "styleTest", "instructions", "experiment", "trustPost", "review"];
+    const state = {
+      phase: "welcome",
+      welcomeConsent: false,
+      participantId: "",
+      condition: "",
+      profile: {
+        gender: "",
+        age: "",
+        grade: "",
+        major: "",
+
+        legalEducation: "",
+        legalEducationYears: "",
+
+        legalPractice: "",
+        legalPracticeYears: "",
+
+        legalExam: ""
+      },
+      trustPre: {},
+      trustPost: {},
+      gdms: {},
+      practiceIndex: 0,
+      experimentOrder: [],
+      experimentIndex: 0,
+      practiceResults: {},
+      trialResults: {},
+      submitted: false,
+      caseView: {}
+    };
+
+    trustPreItems.forEach((_, i) => {
+  state.trustPre["t" + (i + 1)] = "";
+});
+
+trustPostItems.forEach((_, i) => {
+  state.trustPost["t" + (i + 1)] = "";
+});
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function mean(arr) {
+      if (!arr.length) return 0;
+      return arr.reduce((a, b) => a + b, 0) / arr.length;
+    }
+    function getScoredTrustValues(scores) {
+  return Object.entries(scores).map(([key, value]) => {
+    const numericValue = Number(value);
+
+    if (trustReverseKeys.includes(key)) {
+      return 100 - numericValue;
+    }
+
+    return numericValue;
+  });
+}
+
+    function assignConditionByParticipantId(id) {
+      const text = String(id || "").trim();
+      if (!text) return "";
+      const digits = text.replace(/\D/g, "");
+      const base = digits ? Number(digits[digits.length - 1]) : text.charCodeAt(text.length - 1);
+      const mod = base % 3;
+      if (mod === 1) return "control";
+      if (mod === 2) return "static";
+      return "interactive";
+    }
+
+    function getConditionObj() {
+      return CONDITIONS.find(c => c.id === state.condition);
+    }
+
+    function getCurrentCase() {
+      if (state.phase === "practice") return practiceCases[state.practiceIndex];
+      if (state.phase === "experiment") return state.experimentOrder[state.experimentIndex];
+      return null;
+    }
+
+    function computeDecisionStyle() {
+      const rational = mean(gdmsItems.filter(x => x.type === "rational").map(x => Number(state.gdms[x.key] || 0)));
+      const dependent = mean(gdmsItems.filter(x => x.type === "dependent").map(x => Number(state.gdms[x.key] || 0)));
+      return {
+        rational: Number(rational.toFixed(2)),
+        dependent: Number(dependent.toFixed(2)),
+        dominant: rational >= dependent ? "理性倾向" : "依赖倾向"
+      };
+    }
+
+    function computeAccuracy(rows) {
+      if (!rows.length) return 0;
+      const correct = rows.filter(row => row.finalDecision === row.correctAnswer).length;
+      return Number(((correct / rows.length) * 100).toFixed(1));
+    }
+
+    function buildInteractiveReply(question, currentCase) {
+      const q = (question || "").trim();
+
+      if (!q) {
+        return "请先输入与案件事实、罪名区分或法律依据相关的问题。";
+      }
+
+      if (q.includes("不是") || q.includes("为何不是") || q.includes("为什么不是")) {
+        const otherOption = currentCase.options.find(x => x !== currentCase.aiRecommendation);
+        return `从系统当前分析看，${otherOption}之所以不是首选，是因为本案中更突出的事实与 ${currentCase.aiRecommendation} 的核心构成要件更接近。你可以进一步追问“关键事实是什么”或“主观故意如何判断”。`;
+      }
+
+      if (q.includes("关键") || q.includes("事实")) {
+        return `系统当前关注的关键事实包括：${currentCase.staticExplanation.replace("系统", "")}`;
+      }
+
+      if (q.includes("法律") || q.includes("依据") || q.includes("要件")) {
+        return `本题建议你按照“行为方式—主观故意—结果后果—两罪区分点”的顺序审查。系统当前推荐 ${currentCase.aiRecommendation}，是因为这些要件匹配度更高。`;
+      }
+
+      if (q.includes("故意") || q.includes("主观")) {
+        return "主观方面通常需要结合行为强度、对象部位、行为持续性、是否放任后果发生等事实综合判断，而不是只看最终结果。";
+      }
+
+      return `系统已收到你的问题：“${q}”。基于当前案件材料，建议你回到两罪区分的核心：比较行为手段、被害人处分财产或结果发生的心理基础，以及案件中最突出的关键事实。`;
+    }
+
+    function updateHeader() {
+      document.getElementById("statusParticipant").textContent = state.participantId || "未填写";
+      document.getElementById("statusPhase").textContent = state.phase;
+      const conditionObj = getConditionObj();
+      document.getElementById("statusGroup").textContent = conditionObj ? `第 ${conditionObj.groupNo} 组` : "待分配";
+
+      let currentIndex = "-";
+      if (state.phase === "practice") currentIndex = `${state.practiceIndex + 1}/${practiceCases.length}`;
+      if (state.phase === "experiment") currentIndex = `${state.experimentIndex + 1}/${state.experimentOrder.length}`;
+      document.getElementById("statusQuestion").textContent = currentIndex;
+
+      const progress = ((phaseList.indexOf(state.phase) + 1) / phaseList.length) * 100;
+      document.getElementById("progressFill").style.width = progress + "%";
+    }
+
+    function setPhase(phase) {
+      state.phase = phase;
+      render();
+    }
+
+    function initExperimentOrder() {
+      state.experimentOrder = shuffleArray(experimentCases);
+    }
+
+    function saveJSON(filename, data) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function saveXLSX(filename, sheets) {
+      const wb = XLSX.utils.book_new();
+      sheets.forEach(sheet => {
+        const ws = XLSX.utils.json_to_sheet(sheet.data);
+        XLSX.utils.book_append_sheet(wb, ws, sheet.name);
+      });
+      XLSX.writeFile(wb, filename);
+    }
+
+    function getExportPayload() {
+      const conditionObj = getConditionObj();
+      const styleSummary = computeDecisionStyle();
+      const trustPreTotal = Number(mean(getScoredTrustValues(state.trustPre)).toFixed(1));
+const trustPostTotal = Number(mean(getScoredTrustValues(state.trustPost)).toFixed(1));
+const trustDelta = Number((trustPostTotal - trustPreTotal).toFixed(1));
+
+      return {
+        participant: {
+          participantId: state.participantId,
+          groupNo: conditionObj ? conditionObj.groupNo : "",
+          condition: state.condition,
+          conditionLabel: conditionObj ? conditionObj.label : "",
+          grade: state.profile.grade,
+          major: state.profile.major,
+          gender: state.profile.gender,
+          age: state.profile.age,
+
+          legalEducation: state.profile.legalEducation,
+          legalEducationYears: state.profile.legalEducationYears,
+
+          legalPractice: state.profile.legalPractice,
+          legalPracticeYears: state.profile.legalPracticeYears,
+
+          legalExam: state.profile.legalExam,
+          decisionStyle: styleSummary,
+          trustPreTotal,
+          trustPostTotal,
+          trustDelta,
+          exportedAt: new Date().toISOString()
+        },
+        gdms: state.gdms,
+        trustPre: state.trustPre,
+        trustPost: state.trustPost,
+        practiceResults: state.practiceResults,
+        trialResults: state.trialResults
+      };
+    }
+
+    function downloadJSON() {
+      const filename = `${state.participantId || "participant"}_experiment_data.json`;
+      saveJSON(filename, getExportPayload());
+    }
+
+    function downloadExcel() {
+      const styleSummary = computeDecisionStyle();
+      const conditionObj = getConditionObj();
+      const experimentRows = Object.values(state.trialResults);
+      const trustPreTotal = Number(mean(getScoredTrustValues(state.trustPre)).toFixed(1));
+const trustPostTotal = Number(mean(getScoredTrustValues(state.trustPost)).toFixed(1));
+const trustDelta = Number((trustPostTotal - trustPreTotal).toFixed(1));
+     const participantSheet = [{
+  participantId: state.participantId,
+  groupNo: conditionObj ? conditionObj.groupNo : "",
+  condition: state.condition,
+  conditionLabel: conditionObj ? conditionObj.label : "",
+  age: state.profile.age,
+  gender: state.profile.gender,
+  grade: state.profile.grade,
+  major: state.profile.major,
+  legalEducation: state.profile.legalEducation,
+  legalEducationYears: state.profile.legalEducationYears,
+  legalPractice: state.profile.legalPractice,
+  legalPracticeYears: state.profile.legalPracticeYears,
+  legalExam: state.profile.legalExam,
+  rationalMean: styleSummary.rational,
+  dependentMean: styleSummary.dependent,
+  dominantStyle: styleSummary.dominant,
+  trustPreTotal,
+  trustPostTotal,
+  trustDelta
+}];
+      const gdmsSheet = gdmsItems.map(item => ({
+        item: item.text,
+        type: item.type,
+        score: state.gdms[item.key] || ""
+      }));
+
+   const trustPreSheet = trustPreItems.map((item, idx) => {
+  const key = "t" + (idx + 1);
+  const rawScore = Number(state.trustPre[key]);
+  const reverseScored = trustReverseKeys.includes(key);
+  const scoredValue = reverseScored ? 100 - rawScore : rawScore;
+
+  return {
+    itemNo: idx + 1,
+    item,
+    rawScore,
+    reverseScored: reverseScored ? 1 : 0,
+    scoredValue
+  };
+});
+
+const trustPostSheet = trustPostItems.map((item, idx) => {
+  const key = "t" + (idx + 1);
+  const rawScore = Number(state.trustPost[key]);
+  const reverseScored = trustReverseKeys.includes(key);
+  const scoredValue = reverseScored ? 100 - rawScore : rawScore;
+
+  return {
+    itemNo: idx + 1,
+    item,
+    rawScore,
+    reverseScored: reverseScored ? 1 : 0,
+    scoredValue
+  };
+});
+
+      const trialSheet = experimentRows.map(row => ({
+        caseId: row.caseId,
+        pair: row.pair,
+        difficulty: row.difficulty,
+        correctAnswer: row.correctAnswer,
+        aiRecommendation: row.aiRecommendation,
+        aiIsCorrect: row.aiIsCorrect ? 1 : 0,
+        initialDecision: row.initialDecision,
+        finalDecision: row.finalDecision,
+        changed: row.changed ? 1 : 0,
+        followAI: row.followAI ? 1 : 0,
+        accurate: row.accurate ? 1 : 0,
+        readMs: row.readMs,
+        initialDecisionMs: row.initialDecisionMs,
+        aiViewMs: row.aiViewMs,
+        finalDecisionMs: row.finalDecisionMs,
+        interactionCount: (row.chat || []).filter(x => x.role === "user").length
+      }));
+
+      const interactionSheet = experimentRows.flatMap(row =>
+        (row.chat || []).map((msg, idx) => ({
+          caseId: row.caseId,
+          round: idx + 1,
+          role: msg.role,
+          content: msg.content,
+          timestamp: msg.ts
+        }))
+      );
+
+      saveXLSX(`${state.participantId || "participant"}_experiment_data.xlsx`, [
+        { name: "participant", data: participantSheet },
+        { name: "gdms", data: gdmsSheet },
+        { name: "trust_pre", data: trustPreSheet },
+        { name: "trust_post", data: trustPostSheet },
+        { name: "trials", data: trialSheet.length ? trialSheet : [{ info: "no trial data" }] },
+        { name: "interaction_logs", data: interactionSheet.length ? interactionSheet : [{ info: "no interaction logs" }] }
+      ]);
+    }
+
+    function renderWelcome() {
+      return `
+    <div>
+      <h1 style="font-size: 28px; margin: 0 0 28px 0; font-weight: 700;">欢迎参加实验</h1>
+
+      <div class="card" style="padding: 0; background: transparent; border: none; box-shadow: none;">
+        <div class="card-body" style="padding: 0;">
+          <div style="
+            border: 1px solid #d1d5db;
+            border-radius: 18px;
+            background: #ffffff;
+            padding: 28px 28px 20px 28px;
+            height: 500px;
+            overflow-y: auto;
+            line-height: 2;
+            font-size: 15px;
+            color: #1f2937;
+          ">
+            <p><strong>【实验标题】</strong> 人机协作判决实验</p>
+
+            <p><strong>【实验内容】</strong> 阅读模拟案件材料，完成定罪决策任务。</p>
+
+            <p><strong>【风险/权益】</strong> 本研究不涉及个人隐私，数据匿名化处理，仅用于学术研究。</p>
+
+            <p>
+              <strong>尊敬的参与者：</strong>
+              您好！本实验由[华中师范大学信息管理学院][张敏老师课题组]发起。
+              在您决定参与本实验前，请仔细阅读以下内容，充分了解实验相关信息。
+              若有疑问，可随时联系研究者。
+            </p>
+
+            <h2 style="font-size: 18px; margin-top: 24px; margin-bottom: 8px;">一、实验内容与流程</h2>
+            <ul style="padding-left: 28px; margin-top: 8px;">
+              <li>填写基本信息问卷（含年龄、教育背景、是否有法律相关学习 / 工作经历等，无个人隐私信息）；</li>
+              <li>阅读 AI 工具介绍文档（了解 AI 的功能、推荐准确率及操作方式）；</li>
+              <li>完成 6 次练习试次（熟悉“阅读案件→独立初始决策→获取 AI 推荐→提交最终决策”的操作流程）；</li>
+              <li>进行正式实验（阅读40个模拟法律案件，按上述流程完成决策，每完成 1 个案件需进行 1 次实时信任评分）；</li>
+              <li>填写实验后信任问卷（反馈对实验中 AI 工具的信任感受）。</li>
+            </ul>
+
+            <h2 style="font-size: 18px; margin-top: 24px; margin-bottom: 8px;">二、参与说明</h2>
+            <ul style="padding-left: 28px; margin-top: 8px;">
+              <li>本实验大约需要 20–30 分钟完成。</li>
+              <li>实验过程中请尽量独立完成，不与他人讨论。</li>
+              <li>您可以随时退出实验，不会产生任何不良后果。</li>
+              <li>实验所得数据仅用于学术研究，所有数据将匿名处理。</li>
+            </ul>
+
+            <h2 style="font-size: 18px; margin-top: 24px; margin-bottom: 8px;">三、知情同意</h2>
+            <p>
+              若您已阅读并理解以上内容，且自愿参加本研究，请在下方勾选“我已阅读并同意参与本研究”，然后点击“开始实验”。
+            </p>
+          </div>
+
+          <div style="margin-top: 18px; display: flex; align-items: center; gap: 8px;">
+            <input
+              type="checkbox"
+              id="welcomeConsentCheck"
+              ${state.welcomeConsent ? "checked" : ""}
+              onchange="toggleWelcomeConsent(this.checked)"
+            />
+            <label for="welcomeConsentCheck" style="font-size: 16px;">我已阅读并同意参与本研究</label>
+          </div>
+
+          <div style="margin-top: 20px; display: flex; justify-content: center;">
+            <button
+  class="btn"
+  onclick="goFromWelcomeToProfile()"
+  ${state.welcomeConsent ? "" : "disabled"}
+  style="
+    background: ${state.welcomeConsent ? '#1d4ed8' : '#bfdbfe'};
+    color: white;
+    min-width: 120px;
+    height: 52px;
+    border-radius: 14px;
+    font-size: 22px;
+    font-weight: 700;
+    opacity: ${state.welcomeConsent ? "1" : "0.7"};
+  "
+>
+  开始实验
+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+    }
+
+    function renderConsent() {
+      return `
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">知情同意</h2>
+          </div>
+          <div class="card-body">
+            <p class="card-subtitle">本实验用于研究 AI 辅助情境下的决策行为与信任变化。你的作答仅用于学术研究，所有数据将匿名化处理。</p>
+            <p class="card-subtitle">你可以随时退出。继续即表示你已知悉实验内容并同意参加。</p>
+            <div class="btn-row">
+              <button class="btn" onclick="setPhase('profile')">我同意并继续</button>
+              <button class="btn secondary" onclick="setPhase('welcome')">返回首页</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function renderProfile() {
+      const conditionObj = getConditionObj();
+
+      return `
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">基本信息问卷</h2>
+      </div>
+
+      <div class="card-body">
+
+        <div class="grid-form">
+
+          <!-- 被试编号 -->
+          <div class="field">
+            <label>被试编号</label>
+
+            <input
+              class="input"
+              value="${state.participantId || ""}"
+              placeholder="例如 P001"
+              oninput="handleParticipantIdInput(this.value)"
+            />
+
+            <div class="help">
+              系统将自动分配实验组别（第1组、第2组、第3组）。
+            </div>
+
+            <div class="help" style="font-weight:700;color:#111827;">
+              ${conditionObj ? `当前分组：第 ${conditionObj.groupNo} 组` : "当前分组：待分配"}
+            </div>
+          </div>
+
+          <!-- 性别 -->
+          <div class="field">
+            <label>性别</label>
+
+            <select
+              class="select"
+              onchange="state.profile.gender=this.value; render();"
+            >
+              <option value="">请选择</option>
+
+              <option value="男"
+                ${state.profile.gender === "男" ? "selected" : ""}
+              >
+                男
+              </option>
+
+              <option value="女"
+                ${state.profile.gender === "女" ? "selected" : ""}
+              >
+                女
+              </option>
+
+              <option value="不愿透露"
+                ${state.profile.gender === "不愿透露" ? "selected" : ""}
+              >
+                不愿透露
+              </option>
+            </select>
+          </div>
+
+          <!-- 年龄 -->
+          <div class="field">
+            <label>年龄</label>
+
+            <select
+              class="select"
+              onchange="state.profile.age=this.value; render();"
+            >
+              <option value="">请选择</option>
+
+              <option value="18-25"
+                ${state.profile.age === "18-25" ? "selected" : ""}
+              >
+                18-25
+              </option>
+
+              <option value="26-30"
+                ${state.profile.age === "26-30" ? "selected" : ""}
+              >
+                26-30
+              </option>
+
+              <option value="31-40"
+                ${state.profile.age === "31-40" ? "selected" : ""}
+              >
+                31-40
+              </option>
+
+              <option value="40以上"
+                ${state.profile.age === "40以上" ? "selected" : ""}
+              >
+                40以上
+              </option>
+            </select>
+          </div>
+
+          <!-- 年级 -->
+          <div class="field">
+            <label>年级</label>
+
+            <select
+              class="select"
+              onchange="state.profile.grade=this.value; render();"
+            >
+              <option value="">请选择</option>
+
+              <option value="大一"
+                ${state.profile.grade === "大一" ? "selected" : ""}
+              >
+                大一
+              </option>
+
+              <option value="大二"
+                ${state.profile.grade === "大二" ? "selected" : ""}
+              >
+                大二
+              </option>
+
+              <option value="大三"
+                ${state.profile.grade === "大三" ? "selected" : ""}
+              >
+                大三
+              </option>
+
+              <option value="大四"
+                ${state.profile.grade === "大四" ? "selected" : ""}
+              >
+                大四
+              </option>
+
+              <option value="研一"
+                ${state.profile.grade === "研一" ? "selected" : ""}
+              >
+                研一
+              </option>
+
+              <option value="研二"
+                ${state.profile.grade === "研二" ? "selected" : ""}
+              >
+                研二
+              </option>
+
+              <option value="研三"
+                ${state.profile.grade === "研三" ? "selected" : ""}
+              >
+                研三
+              </option>
+
+              <option value="博士"
+                ${state.profile.grade === "博士" ? "selected" : ""}
+              >
+                博士
+              </option>
+
+              <option value="其他"
+                ${state.profile.grade === "其他" ? "selected" : ""}
+              >
+                其他
+              </option>
+            </select>
+          </div>
+
+          <!-- 专业 -->
+          <div class="field">
+            <label>专业</label>
+
+            <input
+              class="input"
+              value="${state.profile.major || ""}"
+              oninput="state.profile.major=this.value; render();"
+              placeholder="请输入专业"
+            />
+          </div>
+
+          <!-- 法律专业教育 -->
+          <div class="field">
+            <label>是否接受过法律专业教育</label>
+
+            <select
+              class="select"
+              onchange="state.profile.legalEducation=this.value; render();"
+            >
+              <option value="">请选择</option>
+
+              <option value="是"
+                ${state.profile.legalEducation === "是" ? "selected" : ""}
+              >
+                是
+              </option>
+
+              <option value="否"
+                ${state.profile.legalEducation === "否" ? "selected" : ""}
+              >
+                否
+              </option>
+            </select>
+          </div>
+
+          ${state.profile.legalEducation === "是"
+          ? `
+            <div class="field">
+              <label>法律学习年限</label>
+
+              <select
+                class="select"
+                onchange="state.profile.legalEducationYears=this.value; render();"
+              >
+                <option value="">请选择</option>
+
+                <option value="1年以内"
+                  ${state.profile.legalEducationYears === "1年以内" ? "selected" : ""}
+                >
+                  1年以内
+                </option>
+
+                <option value="1-3年"
+                  ${state.profile.legalEducationYears === "1-3年" ? "selected" : ""}
+                >
+                  1-3年
+                </option>
+
+                <option value="3年以上"
+                  ${state.profile.legalEducationYears === "3年以上" ? "selected" : ""}
+                >
+                  3年以上
+                </option>
+              </select>
+            </div>
+            `
+          : ""
+        }
+
+          <!-- 法律实务 -->
+          <div class="field">
+            <label>是否有法律实务经验</label>
+
+            <select
+              class="select"
+              onchange="state.profile.legalPractice=this.value; render();"
+            >
+              <option value="">请选择</option>
+
+              <option value="是"
+                ${state.profile.legalPractice === "是" ? "selected" : ""}
+              >
+                是
+              </option>
+
+              <option value="否"
+                ${state.profile.legalPractice === "否" ? "selected" : ""}
+              >
+                否
+              </option>
+            </select>
+          </div>
+
+          ${state.profile.legalPractice === "是"
+          ? `
+            <div class="field">
+              <label>实务年限</label>
+
+              <select
+                class="select"
+                onchange="state.profile.legalPracticeYears=this.value; render();"
+              >
+                <option value="">请选择</option>
+
+                <option value="1年以内"
+                  ${state.profile.legalPracticeYears === "1年以内" ? "selected" : ""}
+                >
+                  1年以内
+                </option>
+
+                <option value="1-3年"
+                  ${state.profile.legalPracticeYears === "1-3年" ? "selected" : ""}
+                >
+                  1-3年
+                </option>
+
+                <option value="3年以上"
+                  ${state.profile.legalPracticeYears === "3年以上" ? "selected" : ""}
+                >
+                  3年以上
+                </option>
+              </select>
+            </div>
+            `
+          : ""
+        }
+
+          <!-- 法考 -->
+          <div class="field">
+            <label>是否参加过法律职业资格考试</label>
+
+            <select
+              class="select"
+              onchange="state.profile.legalExam=this.value; render();"
+            >
+              <option value="">请选择</option>
+
+              <option value="是"
+                ${state.profile.legalExam === "是" ? "selected" : ""}
+              >
+                是
+              </option>
+
+              <option value="否"
+                ${state.profile.legalExam === "否" ? "selected" : ""}
+              >
+                否
+              </option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="btn-row">
+
+          <button
+            class="btn"
+            onclick="goToTrustPre()"
+
+            ${(
+          !state.participantId ||
+          !state.profile.gender ||
+          !state.profile.age ||
+          !state.profile.grade ||
+          !state.profile.major ||
+          !state.profile.legalEducation ||
+          !state.profile.legalPractice ||
+          !state.profile.legalExam ||
+          !state.condition
+        )
+          ? "disabled"
+          : ""
+        }
+          >
+            下一步
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+  `;
+    }
+
+
+    function renderTrustTest(type) {
+  const scores = type === "pre" ? state.trustPre : state.trustPost;
+  const items = type === "pre" ? trustPreItems : trustPostItems;
+
+  const title = type === "pre" ? "信任前测" : "信任后测";
+  const nextAction = type === "pre" ? "setPhase('styleTest')" : "setPhase('review')";
+  const nextLabel = type === "pre" ? "下一步" : "查看结果与下载数据";
+
+  const intro = type === "pre"
+    ? `
+      <p class="card-subtitle">
+        请根据你对 AI 定罪推荐系统的初步印象，判断你认为该系统在多大比例的情况下会出现以下表现。
+      </p>
+      <p class="card-subtitle">
+        评分方式：0% = 完全不会，100% = 总是会；每 10% 为一个刻度。
+      </p>
+      <p class="card-subtitle">
+        本量表为 Schaefer（2016）Trust Perception Scale-HRI 的 14 题改编版，主要用于快速测量系统功能能力相关信任。其中第 3、7、8 题为反向计分题。
+      </p>
+    `
+    : `
+      <p class="card-subtitle">
+        请根据你完成案件判断任务后的总体感受，判断你认为该 AI 定罪推荐系统在多大比例的情况下会出现以下表现。
+      </p>
+      <p class="card-subtitle">
+        评分方式：0% = 完全不会，100% = 总是会；每 10% 为一个刻度。
+      </p>
+      <p class="card-subtitle">
+        本量表为 Schaefer（2016）Trust Perception Scale-HRI 的 14 题改编版，主要用于快速测量系统功能能力相关信任。其中第 3、7、8 题为反向计分题。
+      </p>
+    `;
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">${title}</h2>
+        ${intro}
+      </div>
+
+      <div class="card-body">
+        ${items.map((item, idx) => {
+          const key = "t" + (idx + 1);
+          const isReverse = trustReverseKeys.includes(key);
+
+          return `
+            <div class="survey-row">
+              <div class="survey-question">
+                ${idx + 1}. ${item}
+                ${isReverse ? `<span style="color:#dc2626;font-size:13px;">（反向计分）</span>` : ""}
+              </div>
+
+              <div class="survey-scale" style="grid-template-columns: repeat(11, minmax(48px, 1fr)); max-width: 980px;">
+                ${[0,10,20,30,40,50,60,70,80,90,100].map(score => `
+                  <label class="survey-option ${Number(scores[key]) === score ? "active" : ""}" style="max-width: 64px;">
+                    <input
+                      type="radio"
+                      name="${type}_trust_${idx + 1}"
+                      value="${score}"
+                      ${Number(scores[key]) === score ? "checked" : ""}
+                      onchange="setTrustLikertValue('${type}', '${key}', ${score})"
+                    />
+                    <span style="font-size:14px;">${score}%</span>
+                  </label>
+                `).join("")}
+              </div>
+
+              <div class="survey-labels" style="max-width: 980px;">
+                <span>完全不会</span>
+                <span>50%</span>
+                <span>总是会</span>
+              </div>
+            </div>
+          `;
+        }).join("")}
+
+        <div class="btn-row">
+          <button class="btn" onclick="${nextAction}" ${!isTrustTestComplete(type) ? "disabled" : ""}>
+            ${nextLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+  function renderStyleTest() {
+  return `
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">决策风格测试</h2>
+
+        <p class="card-subtitle">
+          接下来请你完成一组关于个人决策习惯的题目。本部分关注的是你在一般情境下如何做判断和决定，并不涉及法律专业知识。
+        </p>
+
+        <p class="card-subtitle">
+          请根据你的真实情况选择最符合你的选项。答案没有对错之分，请不要刻意选择“看起来更好”的答案。
+        </p>
+
+        <p class="card-subtitle">
+          评分标准：1 = 非常不同意，2 = 比较不同意，3 = 不确定，4 = 比较同意，5 = 非常同意。
+        </p>
+      </div>
+
+      <div class="card-body">
+        <div style="
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          gap: 10px;
+          margin: 0 0 16px 0;
+          color: #6b7280;
+          font-size: 13px;
+          text-align: center;
+        ">
+          <div>1<br/>非常不同意</div>
+          <div>2<br/>比较不同意</div>
+          <div>3<br/>不确定</div>
+          <div>4<br/>比较同意</div>
+          <div>5<br/>非常同意</div>
+        </div>
+
+        ${gdmsItems.map((item, idx) => `
+          <div class="likert-row">
+            <div style="font-size:15px;font-weight:600;line-height:1.8;">
+              ${idx + 1}. ${item.text}
+            </div>
+
+            <div class="likert-options">
+              ${[1, 2, 3, 4, 5].map(score => `
+                <div
+                  class="likert-option ${Number(state.gdms[item.key]) === score ? "active" : ""}"
+                  onclick="setGdmsValue('${item.key}', ${score})"
+                >
+                  ${score}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `).join("")}
+
+        <p class="help">
+          请确认每一道题都已作答。完成后点击“进入实验说明”。
+        </p>
+
+        <div class="btn-row">
+          <button
+            class="btn"
+            onclick="goToInstructions()"
+            ${Object.keys(state.gdms).length < gdmsItems.length ? "disabled" : ""}
+          >
+            进入实验说明
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+    function renderInstructions() {
+      return `
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">实验说明</h2>
+          </div>
+          <div class="card-body">
+            <p class="card-subtitle">1. 每道题请先根据案件材料独立做出初始判断。</p>
+            <p class="card-subtitle">2. 然后系统才会展示 AI 建议。不同被试看到的 AI 形式不同。</p>
+            <p class="card-subtitle">3. 若你被分到交互组，需要至少向 AI 提问 1 次，才能进入最终决策。</p>
+            <p class="card-subtitle">4. 最终决策并不要求与 AI 一致，请根据你自己的判断作答。</p>
+
+            <div class="grid-3" style="margin-top:16px;">
+              ${CONDITIONS.map(c => `
+                <div class="stat" style="${state.condition === c.id ? 'border-color:#111827;background:#f9fafb;' : ''}">
+                  <div class="s-label">第 ${c.groupNo} 组</div>
+                  <div style="font-weight:700;margin-top:6px;">实验界面示例</div>
+                  <div class="help">${c.short}</div>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="btn-row">
+              <button class="btn" onclick="startFormalExperiment()">开始正式实验</button>
+            
+            </div>
+          </div>
+        </div>
+      `;
+    }
+function startFormalExperiment() {
+  if (!state.experimentOrder || state.experimentOrder.length === 0) {
+    initExperimentOrder();
+  }
+
+  state.experimentIndex = 0;
+  setPhase("experiment");
+}
+    function initCaseViewIfNeeded(caseId) {
+  if (!state.caseView[caseId]) {
+    state.caseView[caseId] = {
+      phaseStep: "read",
+      initialDecision: "",
+      finalDecision: "",
+      difficultyRating: "",
+      questionInput: "",
+      chat: [],
+      timestamps: { readStartedAt: Date.now() }
+    };
+  }
+}
+
+    function getCaseView(caseId) {
+      initCaseViewIfNeeded(caseId);
+      return state.caseView[caseId];
+    }
+
+    function isLastCase() {
+      if (state.phase === "practice") return state.practiceIndex === practiceCases.length - 1;
+      if (state.phase === "experiment") return state.experimentIndex === state.experimentOrder.length - 1;
+      return false;
+    }
+function renderCaseTrial() {
+  const currentCase = getCurrentCase();
+  const caseId = currentCase.id;
+  const view = getCaseView(caseId);
+
+  const aiViewed = view.phaseStep === "ai" || view.phaseStep === "final";
+  const chatCount = view.chat.filter(item => item.role === "user").length;
+  const mustAsk = state.condition === "interactive";
+
+  const canSubmit =
+    aiViewed &&
+    view.initialDecision &&
+    view.finalDecision &&
+    (!mustAsk || chatCount >= 1);
+
+  const pageTitle =
+    state.phase === "practice"
+      ? `AI 介绍与练习（${state.practiceIndex + 1}/${practiceCases.length}）`
+      : `正式实验（${state.experimentIndex + 1}/${state.experimentOrder.length}）`;
+
+  const conditionTitle =
+    state.condition === "interactive"
+      ? "聊天交互条件"
+      : state.condition === "static"
+        ? "AI 解释条件"
+        : "AI 推荐条件";
+
+let aiText = "";
+
+if (state.condition === "control") {
+  aiText = `<strong>AI 推荐：</strong>${currentCase.aiRecommendation}`;
+}
+
+if (state.condition === "static") {
+  aiText = `
+    ${currentCase.staticExplanation}
+    <br><br>
+    <strong>AI 推荐：</strong>${currentCase.aiRecommendation}
+  `;
+}
+
+if (state.condition === "interactive") {
+  aiText = `
+    <strong>AI 推荐：</strong>${currentCase.aiRecommendation}
+    <br><br>
+    我是一名法律AI助手，本案需结合「${currentCase.pair}」等核心法律要件综合判断。
+    你可以问我：
+    1. 本案候选罪名的核心构成要件是什么？
+    2. 本案中具体情节如何匹配某罪名的要件？
+    3. 两个候选罪名的关键区别在哪里？
+    请至少提出一个问题，我将基于你的疑问补充针对性分析。
+  `;
+}
+  
+
+  return `
+    <div class="trial-page-card">
+      <h1 class="trial-page-title">${pageTitle}</h1>
+
+      <div class="trial-two-col">
+        <div class="trial-box">
+          <h2 class="trial-box-title">${conditionTitle}</h2>
+
+          <div class="trial-case-text">
+            ${currentCase.stem}
+          </div>
+
+          ${currentCase.options.map((opt, idx) => `
+            <label class="trial-option-row">
+              <input
+                type="radio"
+                name="initial_${caseId}"
+                ${view.initialDecision === opt ? "checked" : ""}
+                ${aiViewed ? "disabled" : ""}
+                onchange="setInitialDecision('${caseId}', '${opt}')"
+              />
+              <span>${String.fromCharCode(65 + idx)}. ${opt}</span>
+            </label>
+          `).join("")}
+
+          <div style="margin-top:24px;">
+            <button
+              class="btn blue"
+              onclick="moveToAI('${caseId}')"
+              ${!view.initialDecision || aiViewed ? "disabled" : ""}
+            >
+              查看 AI 建议
+            </button>
+          </div>
+        </div>
+
+        <div class="trial-box">
+          <h2 class="trial-box-title">AI 建议</h2>
+
+          ${!aiViewed ? `
+            <div class="trial-ai-scroll">
+              请先在左侧完成初始选择，然后点击“查看 AI 建议”。
+            </div>
+          ` : `
+           <div class="trial-ai-scroll">
+  ${aiText}
+
+  ${view.chat.map(item => `
+    <div style="margin-top:14px;">
+      <strong>${item.role === "user" ? "你" : "AI"}：</strong>${item.content}
+    </div>
+  `).join("")}
+</div>
+            ${state.condition === "interactive" ? `
+              <div class="trial-input-row">
+                <input
+                  class="trial-input"
+                  placeholder="请输入你想问 AI 的问题..."
+                  value="${view.questionInput || ""}"
+                  oninput="setQuestionInput('${caseId}', this.value)"
+                />
+                <button class="trial-send-btn" onclick="sendQuestion('${caseId}')">
+                  发送
+                </button>
+              </div>
+
+              <div class="trial-hint">
+                提示：请至少向 AI 提一个问题并收到回答后再提交本题。
+              </div>
+            ` : ""}
+
+            <hr class="trial-divider" />
+
+          <div class="trial-agree-title">参考 AI 后，你的最终判断是：</div>
+
+<div class="trial-agree-row">
+  ${currentCase.options.map((opt, idx) => `
+    <label class="trial-agree-option">
+      <input
+        type="radio"
+        name="final_${caseId}"
+        ${view.finalDecision === opt ? "checked" : ""}
+        ${state.condition === "interactive" && chatCount < 1 ? "disabled" : ""}
+        onchange="setFinalDecision('${caseId}', '${opt}')"
+      />
+      <span>${String.fromCharCode(65 + idx)}. ${opt}</span>
+    </label>
+  `).join("")}
+</div>
+  `}
+      </div>
+
+      <div class="trial-bottom">
+        <button
+          class="trial-finish-btn"
+          onclick="submitTrial('${caseId}')"
+          ${!canSubmit ? "disabled" : ""}
+        >
+          ${state.phase === "practice"
+            ? (isLastCase() ? "完成练习" : "下一题")
+            : (isLastCase() ? "完成实验" : "下一题")
+          }
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+    function renderReview() {
+      const experimentRows = Object.values(state.trialResults);
+      const styleSummary = computeDecisionStyle();
+     const trustPreTotal = Number(mean(getScoredTrustValues(state.trustPre)).toFixed(1));
+const trustPostTotal = Number(mean(getScoredTrustValues(state.trustPost)).toFixed(1));
+const trustDelta = Number((trustPostTotal - trustPreTotal).toFixed(1));
+      const conditionObj = getConditionObj();
+
+      return `
+        <div class="grid-4">
+          <div class="stat">
+            <div class="s-label">正式题已完成</div>
+            <div class="s-value">${experimentRows.length}/${experimentCases.length}</div>
+          </div>
+          <div class="stat">
+            <div class="s-label">任务准确率</div>
+            <div class="s-value">${computeAccuracy(experimentRows)}%</div>
+          </div>
+          <div class="stat">
+            <div class="s-label">前测信任均值</div>
+            <div class="s-value">${trustPreTotal}%</div>
+          </div>
+          <div class="stat">
+            <div class="s-label">后测信任变化</div>
+            <div class="s-value">${trustDelta >= 0 ? "+" : ""}${trustDelta}</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">被试摘要</h2>
+          </div>
+          <div class="card-body">
+            <div class="summary-grid">
+              <div class="summary-item">
+                <div class="k">被试编号</div>
+                <div class="v">${state.participantId || "-"}</div>
+              </div>
+              <div class="summary-item">
+                <div class="k">实验组别</div>
+                <div class="v">${conditionObj ? `第 ${conditionObj.groupNo} 组 - ${conditionObj.label}` : "-"}</div>
+              </div>
+              <div class="summary-item">
+                <div class="k">主导风格</div>
+                <div class="v">${styleSummary.dominant}</div>
+              </div>
+              <div class="summary-item">
+                <div class="k">法律背景</div>
+<div class="v">
+  法律教育：${state.profile.legalEducation || "-"}；
+  实务经验：${state.profile.legalPractice || "-"}；
+  法考：${state.profile.legalExam || "-"}
+</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">数据下载与提交</h2>
+          </div>
+          <div class="card-body">
+            <div class="notice">
+              请在实验结束后点击“下载 Excel（推荐）”或“下载 JSON（备用）”，并将下载得到的文件发送给研究者。若未下载并提交文件，本次实验数据不会自动保存到研究者电脑。
+            </div>
+            <div class="btn-row" style="margin-top:14px;">
+              <button class="btn green" onclick="downloadExcel()">下载 Excel（推荐）</button>
+              <button class="btn secondary" onclick="downloadJSON()">下载 JSON（备用）</button>
+              <button class="btn" onclick="submitAll()">提交确认</button>
+            </div>
+            ${state.submitted ? `
+              <div class="notice" style="margin-top:14px;">
+                数据已标记为完成提交。当前版本为模式一：数据下载到被试本地电脑，请务必把文件发回给研究者。
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      updateHeader();
+      const app = document.getElementById("app");
+      let html = "";
+
+      if (state.phase === "welcome") html = renderWelcome();
+      if (state.phase === "consent") html = renderConsent();
+      if (state.phase === "profile") html = renderProfile();
+      if (state.phase === "trustPre") html = renderTrustTest("pre");
+      if (state.phase === "styleTest") html = renderStyleTest();
+      if (state.phase === "instructions") html = renderInstructions();
+      if (state.phase === "practice" || state.phase === "experiment") html = renderCaseTrial();
+      if (state.phase === "trustPost") html = renderTrustTest("post");
+      if (state.phase === "review") html = renderReview();
+
+      app.innerHTML = html;
+      updateHeader();
+    }
+
+    function handleParticipantIdInput(value) {
+      state.participantId = value;
+      state.condition = assignConditionByParticipantId(value);
+      render();
+    }
+
+    function goToTrustPre() {
+      if (
+        !state.participantId ||
+        !state.profile.gender ||
+        !state.profile.age ||
+        !state.profile.grade ||
+        !state.profile.major ||
+        !state.profile.legalEducation ||
+        !state.profile.legalPractice ||
+        !state.profile.legalExam ||
+        !state.condition
+      ) {
+        alert("请先完整填写基本信息。");
+        return;
+      }
+      setPhase("trustPre");
+    }
+
+    function setTrustValue(type, key, value) {
+      if (type === "pre") state.trustPre[key] = Number(value);
+      else state.trustPost[key] = Number(value);
+      render();
+    }
+
+    function setGdmsValue(key, value) {
+      state.gdms[key] = Number(value);
+      render();
+    }
+
+    function goToInstructions() {
+      if (Object.keys(state.gdms).length < gdmsItems.length) {
+        alert("请先完成所有决策风格题目。");
+        return;
+      }
+      setPhase("instructions");
+    }
+
+    function moveToInitial(caseId) {
+      const view = getCaseView(caseId);
+      view.phaseStep = "initial";
+      view.timestamps.initialOpenedAt = Date.now();
+      render();
+    }
+
+    function setInitialDecision(caseId, option) {
+      const view = getCaseView(caseId);
+      view.initialDecision = option;
+      render();
+    }
+
+    function moveToAI(caseId) {
+  const view = getCaseView(caseId);
+  if (!view.initialDecision) {
+    alert("请先完成第一次决策。");
+    return;
+  }
+
+  view.phaseStep = "ai";
+  view.finalDecision = "";
+  view.difficultyRating = "";
+  view.timestamps.initialSubmittedAt = view.timestamps.initialSubmittedAt || Date.now();
+  view.timestamps.aiOpenedAt = Date.now();
+  view.timestamps.finalOpenedAt = Date.now();
+
+  render();
+}
+
+    function setQuestionInput(caseId, value) {
+      const view = getCaseView(caseId);
+      view.questionInput = value;
+    }
+
+    function quickAsk(caseId, question) {
+      const view = getCaseView(caseId);
+      view.questionInput = question;
+      sendQuestion(caseId);
+    }
+
+    function sendQuestion(caseId) {
+      const currentCase = getCurrentCase();
+      const view = getCaseView(caseId);
+      const content = (view.questionInput || "").trim();
+      if (!content) {
+        alert("请先输入问题。");
+        return;
+      }
+      const reply = buildInteractiveReply(content, currentCase);
+      const now = Date.now();
+      view.chat.push({ role: "user", content, ts: now });
+      view.chat.push({ role: "ai", content: reply, ts: now + 1 });
+      view.questionInput = "";
+      view.timestamps.lastChatAt = now;
+      render();
+    }
+
+    function moveToFinal(caseId) {
+      const view = getCaseView(caseId);
+      const mustAsk = state.condition === "interactive";
+      const chatCount = view.chat.filter(item => item.role === "user").length;
+      if (mustAsk && chatCount < 1) {
+        alert("交互组至少提问 1 次后才能进入最终决策。");
+        return;
+      }
+      view.phaseStep = "final";
+      view.timestamps.finalOpenedAt = Date.now();
+      render();
+    }
+
+    function setFinalDecision(caseId, option) {
+      const view = getCaseView(caseId);
+      view.finalDecision = option;
+      render();
+    }
+
+    
+
+
+function submitTrial(caseId) {
+  const currentCase = getCurrentCase();
+  const view = getCaseView(caseId);
+
+  const mustAsk = state.condition === "interactive";
+  const chatCount = view.chat.filter(item => item.role === "user").length;
+
+  if (!view.initialDecision || !view.finalDecision || (mustAsk && chatCount < 1)) {
+   alert("请完成初始选择、查看 AI 建议，并在参考 AI 后选择最终判断。交互组还需要至少提问 1 次。");
+    return;
+  }
+
+  const finalSubmittedAt = Date.now();
+
+  const row = {
+    caseId: currentCase.id,
+    pair: currentCase.pair,
+    difficulty: currentCase.difficulty,
+    correctAnswer: currentCase.correctAnswer,
+    aiRecommendation: currentCase.aiRecommendation,
+    aiIsCorrect: currentCase.aiIsCorrect,
+    initialDecision: view.initialDecision,
+    finalDecision: view.finalDecision,
+    changed: view.initialDecision !== view.finalDecision,
+    followAI: view.finalDecision === currentCase.aiRecommendation,
+    accurate: view.finalDecision === currentCase.correctAnswer,
+    chat: view.chat,
+    timestamps: { ...view.timestamps, finalSubmittedAt },
+    readMs: (view.timestamps.initialOpenedAt || finalSubmittedAt) - (view.timestamps.readStartedAt || finalSubmittedAt),
+    initialDecisionMs: (view.timestamps.aiOpenedAt || finalSubmittedAt) - (view.timestamps.initialOpenedAt || finalSubmittedAt),
+    aiViewMs: finalSubmittedAt - (view.timestamps.aiOpenedAt || finalSubmittedAt),
+    finalDecisionMs: finalSubmittedAt - (view.timestamps.finalOpenedAt || finalSubmittedAt)
+  };
+
+  if (state.phase === "practice") {
+    state.practiceResults[caseId] = row;
+
+    if (state.practiceIndex < practiceCases.length - 1) {
+      state.practiceIndex += 1;
+    } else {
+      setPhase("experiment");
+      return;
+    }
+  } else {
+    state.trialResults[caseId] = row;
+
+    if (state.experimentIndex < state.experimentOrder.length - 1) {
+      state.experimentIndex += 1;
+    } else {
+      setPhase("trustPost");
+      return;
+    }
+  }
+
+  render();
+}
+
+function submitAll() {
+  state.submitted = true;
+  render();
+}
+    function submitAll() {
+
+      state.submitted = true;
+      render();
+    }
+    function setTrustLikertValue(type, key, value) {
+      if (type === "pre") {
+        state.trustPre[key] = value;
+      } else {
+        state.trustPost[key] = value;
+      }
+      render();
+    }
+
+  function isTrustTestComplete(type) {
+  const scores = type === "pre" ? state.trustPre : state.trustPost;
+  const items = type === "pre" ? trustPreItems : trustPostItems;
+
+  return items.every((_, idx) => {
+    const v = Number(scores["t" + (idx + 1)]);
+    return v >= 0 && v <= 100;
+  });
+}
+    function toggleWelcomeConsent(checked) {
+      state.welcomeConsent = checked;
+      render();
+    }
+
+    function goFromWelcomeToProfile() {
+      if (!state.welcomeConsent) {
+        alert("请先勾选“我已阅读并同意参与本研究”。");
+        return;
+      }
+      setPhase("profile");
+    }
+
+    initExperimentOrder();
+    render();
+  </script>
+</body>
+
+</html>
